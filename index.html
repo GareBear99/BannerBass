@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="description" content="BannerBass is a no-server static banner maker for music covers, logos, release text, and social-ready export layouts."/>
+<meta name="theme-color" content="#6df7ea"/>
+<title>BannerBass — Static .io Music Banner Maker</title>
+<style>
+:root{
+  --bg:#061014;
+  --panel:rgba(5,13,19,.82);
+  --panel2:rgba(255,255,255,.055);
+  --line:rgba(224,255,252,.35);
+  --text:#f2ffff;
+  --muted:#a9c3c8;
+  --accent:#6df7ea;
+  --accent2:#b9fbff;
+  --shadow:rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:
+radial-gradient(circle at 15% 20%,rgba(109,247,234,.16),transparent 28%),
+radial-gradient(circle at 82% 10%,rgba(124,88,255,.18),transparent 30%),
+radial-gradient(circle at 60% 88%,rgba(0,255,178,.13),transparent 35%),
+linear-gradient(135deg,#061014,#090b14 48%,#041915);
+color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit}
+.app{height:100%;display:grid;grid-template-columns:380px 1fr;gap:14px;padding:14px}
+.panel{min-height:0;border:1px solid var(--line);background:var(--panel);border-radius:22px;box-shadow:0 16px 48px var(--shadow),inset 0 0 40px rgba(109,247,234,.04);backdrop-filter:blur(14px)}
+.controls{padding:14px;overflow:auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.logoMark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#fff,#6d7cff);box-shadow:0 0 28px rgba(109,247,234,.35)}
+h1{font-size:20px;margin:0;letter-spacing:.02em}
+.kicker{font:11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.18em}
+.group{border:1px solid rgba(255,255,255,.09);border-radius:16px;background:var(--panel2);padding:12px;margin:10px 0}
+.group h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:#eaffff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:grid;gap:5px;font-size:11px;color:var(--muted);margin-bottom:8px}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(0,0,0,.25);color:#fff;padding:9px 10px;outline:none}
+textarea{min-height:64px;resize:vertical}
+input[type=color]{width:100%;height:38px;border:0;background:transparent}
+.file{position:relative;display:flex;align-items:center;justify-content:center;min-height:76px;border:1px dashed rgba(255,255,255,.25);border-radius:15px;background:rgba(255,255,255,.035);cursor:pointer;text-align:center;padding:12px;color:#d8ffff}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;border-radius:13px;padding:10px 12px;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#b9fbff);color:#001018;font-weight:900;border:0}
+.btn:hover{transform:translateY(-1px)}
+.stageWrap{padding:14px;display:grid;grid-template-rows:auto 1fr;gap:10px;min-width:0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.status{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+.canvasShell{min-height:0;display:grid;place-items:center;padding:18px;border:1px solid var(--line);border-radius:22px;background:rgba(0,0,0,.18);overflow:hidden}
+#bannerCanvas{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.55);background:#071014}
+.hint{font-size:11px;color:var(--muted);line-height:1.45}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.04);font:10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d7ffff;margin:3px 4px 0 0}
+@media(max-width:980px){body{overflow:auto}.app{height:auto;min-height:100%;grid-template-columns:1fr}.stageWrap{min-height:560px}.controls{max-height:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <aside class="panel controls">
+    <div class="brand">
+      <div style="display:flex;gap:10px;align-items:center"><div class="logoMark"></div><div><h1>BannerBass</h1><div class="kicker">static .io music banner maker</div></div></div>
+    </div>
+
+    <div class="group">
+      <h2>Images</h2>
+      <label class="file">Drop / upload cover art<input id="coverInput" type="file" accept="image/*"></label>
+      <label class="file">Drop / upload logo / artist mark<input id="logoInput" type="file" accept="image/*"></label>
+      <div class="hint">No server required. Images stay in the browser and export straight to PNG.</div>
+    </div>
+
+    <div class="group">
+      <h2>Release Text</h2>
+      <label>Title <input id="titleInput" type="text" value="SPATIAL TIDES"></label>
+      <label>Badge / release type <input id="badgeInput" type="text" value="OFFICIAL RELEASE"></label>
+      <label>Artist <input id="artistInput" type="text" value="TIZWILDIN"></label>
+      <div class="grid2">
+        <label>Genre <input id="genreInput" type="text" value="Deep House"></label>
+        <label>Platform <input id="platformInput" type="text" value="SoundCloud"></label>
+      </div>
+      <label>Footer / URL <input id="urlInput" type="text" value="github.com/GareBear99/BannerBass"></label>
+    </div>
+
+    <div class="group">
+      <h2>Layout</h2>
+      <label>Preset
+        <select id="presetInput">
+          <option value="3000x1000">Wide banner — 3000×1000</option>
+          <option value="1920x1080">Video thumbnail — 1920×1080</option>
+          <option value="1600x900">Social landscape — 1600×900</option>
+          <option value="1080x1080">Square post — 1080×1080</option>
+          <option value="1080x1920">Story/Reel — 1080×1920</option>
+        </select>
+      </label>
+      <div class="grid2">
+        <label>Template
+          <select id="templateInput">
+            <option value="release">Release Card</option>
+            <option value="split">Split Cover</option>
+            <option value="minimal">Minimal Logo</option>
+          </select>
+        </label>
+        <label>Text scale <input id="scaleInput" type="number" min="60" max="160" value="100"></label>
+      </div>
+      <div class="grid2">
+        <label>Accent <input id="accentInput" type="color" value="#6df7ea"></label>
+        <label>Glow <input id="glowInput" type="color" value="#8ffcf7"></label>
+      </div>
+      <div class="grid2">
+        <label>Blur <input id="blurInput" type="number" min="0" max="40" value="18"></label>
+        <label>Radius <input id="radiusInput" type="number" min="0" max="120" value="34"></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Export / Data</h2>
+      <div class="actions">
+        <button class="btn primary" id="downloadBtn">Download PNG</button>
+        <button class="btn" id="copyBtn">Copy PNG</button>
+        <button class="btn" id="saveJsonBtn">Save JSON</button>
+        <button class="btn" id="loadJsonBtn">Load JSON</button>
+      </div>
+      <input id="jsonInput" type="file" accept="application/json,.json" style="display:none">
+      <p class="hint">This is the static front-end foundation. A later backend can add accounts, saved brand kits, templates, Stripe tiers, CDN export history, and server-side FFmpeg/image renders without changing the core banner schema.</p>
+      <span class="badge">cover upload</span><span class="badge">logo upload</span><span class="badge">text inputs</span><span class="badge">PNG export</span><span class="badge">JSON project save</span>
+    </div>
+  </aside>
+
+  <section class="panel stageWrap">
+    <div class="topline">
+      <div><strong>Live Canvas Preview</strong><div class="status" id="status">ready</div></div>
+      <div class="status" id="sizeRead">3000×1000</div>
+    </div>
+    <div class="canvasShell">
+      <canvas id="bannerCanvas" width="3000" height="1000"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('bannerCanvas'), ctx=canvas.getContext('2d');
+let coverImg=null, logoImg=null;
+
+const inputs=['titleInput','badgeInput','artistInput','genreInput','platformInput','urlInput','presetInput','templateInput','scaleInput','accentInput','glowInput','blurInput','radiusInput'];
+inputs.forEach(id=>$(id).addEventListener('input',draw));
+
+function loadImage(file, cb){
+  if(!file) return;
+  const img=new Image();
+  img.onload=()=>{cb(img);draw();};
+  img.src=URL.createObjectURL(file);
+}
+$('coverInput').addEventListener('change',e=>loadImage(e.target.files[0],img=>coverImg=img));
+$('logoInput').addEventListener('change',e=>loadImage(e.target.files[0],img=>logoImg=img));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{
+  e.preventDefault();
+  const imgs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));
+  if(imgs[0]&&!coverImg) loadImage(imgs[0],img=>coverImg=img);
+  else if(imgs[0]) loadImage(imgs[0],img=>logoImg=img);
+});
+
+function getState(){
+  const [W,H]=$('presetInput').value.split('x').map(Number);
+  return {
+    width:W,height:H,template:$('templateInput').value,title:$('titleInput').value,badge:$('badgeInput').value,
+    artist:$('artistInput').value,genre:$('genreInput').value,platform:$('platformInput').value,url:$('urlInput').value,
+    accent:$('accentInput').value,glow:$('glowInput').value,blur:+$('blurInput').value,radius:+$('radiusInput').value,scale:+$('scaleInput').value/100
+  };
+}
+function resizeCanvas(s){ if(canvas.width!==s.width||canvas.height!==s.height){ canvas.width=s.width; canvas.height=s.height; $('sizeRead').textContent=s.width+'×'+s.height; } }
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function fitImage(img,x,y,w,h,cover=true){
+  if(!img){ ctx.fillStyle='rgba(255,255,255,.06)'; roundRect(x,y,w,h,24); ctx.fill(); return; }
+  const ir=img.width/img.height, rr=w/h;
+  let dw,dh,dx,dy;
+  if((ir>rr)===cover){ dh=h; dw=h*ir; dx=x+(w-dw)/2; dy=y; } else { dw=w; dh=w/ir; dx=x; dy=y+(h-dh)/2; }
+  ctx.save(); roundRect(x,y,w,h,Math.min(42,w*.08,h*.08)); ctx.clip(); ctx.drawImage(img,dx,dy,dw,dh); ctx.restore();
+}
+function drawTextFit(text,x,y,maxW,size,font,fill,stroke=false){
+  ctx.font=`900 ${size}px ${font}`;
+  while(ctx.measureText(text).width>maxW && size>18){ size*=.93; ctx.font=`900 ${size}px ${font}`; }
+  if(stroke){ctx.lineWidth=Math.max(4,size*.075);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(text,x,y);}
+  ctx.fillStyle=fill;ctx.fillText(text,x,y);return size;
+}
+function draw(){
+  const s=getState(); resizeCanvas(s);
+  const W=s.width,H=s.height,S=Math.min(W/3000,H/1000)*s.scale;
+  document.documentElement.style.setProperty('--accent',s.accent);
+  document.documentElement.style.setProperty('--accent2',s.glow);
+
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#051218'); g.addColorStop(.48,'#101121'); g.addColorStop(1,'#03251e'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  if(coverImg){
+    ctx.save(); ctx.globalAlpha=.48; ctx.filter=`blur(${s.blur}px)`; fitImage(coverImg,-W*.04,-H*.08,W*1.08,H*1.16,true); ctx.restore();
+  }
+  ctx.fillStyle='rgba(0,0,0,.34)'; ctx.fillRect(0,0,W,H);
+
+  const margin=W*.06;
+  const cardX=margin, cardY=H*.09, cardW=W-margin*2, cardH=H*.82;
+  ctx.save(); ctx.shadowColor=s.glow; ctx.shadowBlur=26*S; ctx.strokeStyle='rgba(235,255,255,.9)'; ctx.lineWidth=Math.max(2,4*S); roundRect(cardX,cardY,cardW,cardH,s.radius*S); ctx.stroke(); ctx.restore();
+
+  if(s.template==='minimal'){
+    if(logoImg) fitImage(logoImg,W*.39,H*.18,W*.22,W*.22,false);
+    else fitImage(coverImg,W*.37,H*.13,W*.26,W*.26,false);
+    ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    drawTextFit(s.title,W/2,H*.62,W*.78,120*S,'Inter,Arial,sans-serif',s.accent,true);
+    ctx.font=`700 ${34*S}px Inter,Arial,sans-serif`; ctx.fillStyle='#eaffff'; ctx.fillText(s.artist,W/2,H*.70);
+    ctx.font=`600 ${26*S}px Inter,Arial,sans-serif`; ctx.fillStyle='rgba(225,255,255,.78)'; ctx.fillText([s.genre,s.platform].filter(Boolean).join(' • '),W/2,H*.77);
+    ctx.textAlign='start';
+  } else {
+    let artX=cardX+W*.025, artY=cardY+H*.03, art= Math.min(cardH-H*.06, W*.28);
+    if(s.template==='split'){ art=W*.38; artY=cardY+H*.05; }
+    ctx.save(); ctx.shadowColor=s.accent; ctx.shadowBlur=26*S; fitImage(coverImg,artX,artY,art,art,true); ctx.restore();
+    ctx.strokeStyle=s.accent; ctx.lineWidth=7*S; roundRect(artX,artY,art,art,28*S); ctx.stroke();
+
+    const tx=artX+art+W*.04, ty=cardY+H*.21;
+    ctx.textAlign='start';
+    const words=s.title.trim().split(/\s+/);
+    let line1=words[0]||'', line2=words.slice(1).join(' ');
+    drawTextFit(line1.toUpperCase(),tx,ty,W-(tx+margin),128*S,'Inter,Arial,sans-serif','#dfffff',true);
+    if(line2) drawTextFit(line2.toUpperCase(),tx,ty+128*S,W-(tx+margin),128*S,'Inter,Arial,sans-serif',s.accent,true);
+
+    const badgeY=ty+(line2?185*S:70*S);
+    ctx.fillStyle=s.accent; roundRect(tx,badgeY,Math.min(W*.34,ctx.measureText(s.badge).width+54*S),62*S,15*S); ctx.fill();
+    ctx.font=`900 ${44*S}px Inter,Arial,sans-serif`; ctx.fillStyle='#ffeaff'; ctx.fillText(s.badge.toUpperCase(),tx+28*S,badgeY+45*S);
+
+    ctx.font=`900 ${42*S}px Inter,Arial,sans-serif`; ctx.fillStyle='#ffffff'; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.lineWidth=5*S; ctx.strokeText(s.artist.toUpperCase(),tx,badgeY+142*S); ctx.fillText(s.artist.toUpperCase(),tx,badgeY+142*S);
+    ctx.font=`800 ${31*S}px Inter,Arial,sans-serif`; ctx.fillStyle='#cfeeff'; ctx.fillText([s.genre,s.platform].filter(Boolean).join(' • '),tx,badgeY+198*S);
+    if(logoImg) fitImage(logoImg,W-margin-W*.12,H*.12,W*.095,W*.095,false);
+  }
+
+  ctx.font=`600 ${22*S}px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace`; ctx.fillStyle='rgba(230,255,255,.7)';
+  ctx.fillText(s.url,cardX+W*.025,cardY+cardH-32*S);
+  $('status').textContent='rendered locally • no upload • ready for PNG';
+}
+async function canvasBlob(){return new Promise(res=>canvas.toBlob(res,'image/png',1));}
+$('downloadBtn').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await canvasBlob());a.download=($('titleInput').value||'bannerbass').toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_banner.png';a.click();};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':await canvasBlob()})]);$('status').textContent='PNG copied to clipboard';}catch(e){$('status').textContent='copy unavailable in this browser; use Download PNG';}};
+$('saveJsonBtn').onclick=()=>{const st=getState();const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bannerbass_project.json';a.click();};
+$('loadJsonBtn').onclick=()=>$('jsonInput').click();
+$('jsonInput').onchange=async e=>{try{const st=JSON.parse(await e.target.files[0].text());Object.entries({titleInput:'title',badgeInput:'badge',artistInput:'artist',genreInput:'genre',platformInput:'platform',urlInput:'url',presetInput:null,templateInput:'template',scaleInput:null,accentInput:'accent',glowInput:'glow',blurInput:'blur',radiusInput:'radius'}).forEach(([id,key])=>{if(key&&st[key]!=null)$(id).value=st[key];}); if(st.width&&st.height)$('presetInput').value=st.width+'x'+st.height; if(st.scale)$('scaleInput').value=Math.round(st.scale*100); draw();}catch(err){$('status').textContent='could not load JSON';}};
+draw();
+</script>
+</body>
+</html>

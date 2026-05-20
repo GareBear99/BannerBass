@@ -1,0 +1,20 @@
+{
+  "name": "BannerBass Project Schema",
+  "version": "0.1.0",
+  "fields": {
+    "width": "number",
+    "height": "number",
+    "template": "release | split | minimal",
+    "title": "string",
+    "badge": "string",
+    "artist": "string",
+    "genre": "string",
+    "platform": "string",
+    "url": "string",
+    "accent": "hex color",
+    "glow": "hex color",
+    "blur": "number",
+    "radius": "number",
+    "scale": "number"
+  }
+}

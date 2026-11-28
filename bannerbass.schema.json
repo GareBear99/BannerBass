@@ -15,6 +15,7 @@
     "glow": "hex color",
     "blur": "number",
     "radius": "number",
-    "scale": "number"
+    "scale": "number",
+    "bannerBassPro": "boolean"
   }
 }

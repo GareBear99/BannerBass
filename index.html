@@ -6,6 +6,7 @@
 <meta name="description" content="BannerBass is a no-server static banner maker for music covers, logos, release text, and social-ready export layouts."/>
 <meta name="theme-color" content="#6df7ea"/>
 <title>BannerBass — Static .io Music Banner Maker</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
   --bg:#061014;
@@ -37,7 +38,7 @@ h1{font-size:20px;margin:0;letter-spacing:.02em}
 .group h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:#eaffff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{display:grid;gap:5px;font-size:11px;color:var(--muted);margin-bottom:8px}
-input[type=text],input[type=number],select,textarea{width:100%;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(0,0,0,.25);color:#fff;padding:9px 10px;outline:none}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(0,0,0,.25);color:#fff;padding:9px 10px;outline:none}
 textarea{min-height:64px;resize:vertical}
 input[type=color]{width:100%;height:38px;border:0;background:transparent}
 .file{position:relative;display:flex;align-items:center;justify-content:center;min-height:76px;border:1px dashed rgba(255,255,255,.25);border-radius:15px;background:rgba(255,255,255,.035);cursor:pointer;text-align:center;padding:12px;color:#d8ffff}
@@ -125,6 +126,21 @@ input[type=color]{width:100%;height:38px;border:0;background:transparent}
       <p class="hint">This is the static front-end foundation. A later backend can add accounts, saved brand kits, templates, Stripe tiers, CDN export history, and server-side FFmpeg/image renders without changing the core banner schema.</p>
       <span class="badge">cover upload</span><span class="badge">logo upload</span><span class="badge">text inputs</span><span class="badge">PNG export</span><span class="badge">JSON project save</span>
     </div>
+
+    <div class="group">
+      <h2>Banner Bass Pro</h2>
+      <div class="actions"><span id="googleSignInSlot"></span><button class="btn" id="googleSignInBtn">Sign in with Google</button><button class="btn" id="googleSignOutBtn" style="display:none">Sign out</button></div>
+      <div class="hint" id="googleAuthState">not signed in</div>
+      <label>Pro license key <input id="bannerBassProKeyInput" type="password" placeholder="license key from your $5 purchase"></label>
+      <div class="actions">
+        <button class="btn primary" id="bannerBassProBuyBtn">Get Banner Bass Pro — $5 Lifetime</button>
+        <button class="btn" id="bannerBassProUnlockBtn">Unlock with License Key</button>
+        <button class="btn" id="bannerBassProLockBtn">Lock Pro</button>
+      </div>
+      <div class="hint" id="bannerBassProState">Banner Bass Pro locked</div>
+      <p class="hint">Pro is a $5 one-time lifetime tier. The Pro feature set is still being defined — the purchase flow, license-key unlock, and Google sign-in are live so Pro can go live the moment the features are defined and Stripe is connected. Until Stripe is connected, checkout is disabled and no payment is taken. Pro status is recorded in the exported project JSON.</p>
+      <span class="badge">pro $5 lifetime</span>
+    </div>
   </aside>
 
   <section class="panel stageWrap">
@@ -142,6 +158,7 @@ input[type=color]{width:100%;height:38px;border:0;background:transparent}
 const $=id=>document.getElementById(id);
 const canvas=$('bannerCanvas'), ctx=canvas.getContext('2d');
 let coverImg=null, logoImg=null;
+let bannerBassProUnlocked=false;
 
 const inputs=['titleInput','badgeInput','artistInput','genreInput','platformInput','urlInput','presetInput','templateInput','scaleInput','accentInput','glowInput','blurInput','radiusInput'];
 inputs.forEach(id=>$(id).addEventListener('input',draw));
@@ -167,7 +184,7 @@ function getState(){
   return {
     width:W,height:H,template:$('templateInput').value,title:$('titleInput').value,badge:$('badgeInput').value,
     artist:$('artistInput').value,genre:$('genreInput').value,platform:$('platformInput').value,url:$('urlInput').value,
-    accent:$('accentInput').value,glow:$('glowInput').value,blur:+$('blurInput').value,radius:+$('radiusInput').value,scale:+$('scaleInput').value/100
+    accent:$('accentInput').value,glow:$('glowInput').value,blur:+$('blurInput').value,radius:+$('radiusInput').value,scale:+$('scaleInput').value/100,bannerBassPro:bannerBassProUnlocked
   };
 }
 function resizeCanvas(s){ if(canvas.width!==s.width||canvas.height!==s.height){ canvas.width=s.width; canvas.height=s.height; $('sizeRead').textContent=s.width+'×'+s.height; } }
@@ -243,6 +260,120 @@ $('copyBtn').onclick=async()=>{try{await navigator.clipboard.write([new Clipboar
 $('saveJsonBtn').onclick=()=>{const st=getState();const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bannerbass_project.json';a.click();};
 $('loadJsonBtn').onclick=()=>$('jsonInput').click();
 $('jsonInput').onchange=async e=>{try{const st=JSON.parse(await e.target.files[0].text());Object.entries({titleInput:'title',badgeInput:'badge',artistInput:'artist',genreInput:'genre',platformInput:'platform',urlInput:'url',presetInput:null,templateInput:'template',scaleInput:null,accentInput:'accent',glowInput:'glow',blurInput:'blur',radiusInput:'radius'}).forEach(([id,key])=>{if(key&&st[key]!=null)$(id).value=st[key];}); if(st.width&&st.height)$('presetInput').value=st.width+'x'+st.height; if(st.scale)$('scaleInput').value=Math.round(st.scale*100); draw();}catch(err){$('status').textContent='could not load JSON';}};
+/* Banner Bass Pro ($5 lifetime) + Google Auth scaffold.
+   Pro is a $5 one-time lifetime tier of BannerBass. The Pro feature set
+   is still being defined (see docs/BANNER_BASS.md) — this block ships the
+   entitlement + purchase-flow + sign-in scaffolding only: a $5 one-time
+   Pro tier unlockable with a license key, a Stripe-ready checkout stub
+   (disabled until Stripe is connected), and Google Identity Services
+   sign-in (needs a Google OAuth client ID). No live charges. Production
+   license verification must happen server-side — the local key check below
+   is a development scaffold. Pro status is recorded in the exported
+   project JSON (getState().bannerBassPro) but is never restored from a
+   loaded JSON — the entitlement lives in localStorage only. */
+const BANNER_BASS_PRO_PRICE_USD=5;
+const BANNERBASS_PRO_LICENSE_KEY='BANNERBASS-PRO-LIFETIME';
+const BANNERBASS_PRO_UNLOCK_STORAGE_KEY='bannerbass_pro_unlocked_v1';
+const BANNERBASS_PRO_KEY_STORAGE_KEY='bannerbass_pro_key_v1';
+const STRIPE_CHECKOUT_ENABLED=false; // Set true + add the Price ID below once Stripe is connected.
+const BANNERBASS_PRO_STRIPE_PRICE_ID=''; // TODO: Stripe Price ID for the $5 one-time Banner Bass Pro tier.
+const GOOGLE_OAUTH_CLIENT_ID=''; // TODO: paste your Google Cloud OAuth 2.0 client ID here.
+const GOOGLE_USER_STORAGE_KEY='bannerbass_google_user_v1';
+let googleUser=null;
+function isValidBannerBassProKey(key){
+  return (key||'').trim()===BANNERBASS_PRO_LICENSE_KEY;
+}
+function proNote(msg){ const el=$('status'); if(el) el.textContent=msg; }
+function updateBannerBassProState(){
+  const el=$('bannerBassProState');
+  if(el){ el.textContent=bannerBassProUnlocked?'Banner Bass Pro unlocked — $5 lifetime active':'Banner Bass Pro locked'; }
+  const buy=$('bannerBassProBuyBtn'); if(buy) buy.disabled=bannerBassProUnlocked;
+}
+function unlockBannerBassPro(){
+  const key=($('bannerBassProKeyInput')&&$('bannerBassProKeyInput').value||'').trim();
+  if(isValidBannerBassProKey(key)){
+    bannerBassProUnlocked=true;
+    try{ localStorage.setItem(BANNERBASS_PRO_UNLOCK_STORAGE_KEY,'1'); localStorage.setItem(BANNERBASS_PRO_KEY_STORAGE_KEY,key); }catch(e){}
+    updateBannerBassProState(); draw();
+    proNote('Banner Bass Pro unlocked. $5 lifetime tier is active on this browser.');
+  }else{
+    bannerBassProUnlocked=false;
+    updateBannerBassProState();
+    proNote('Banner Bass Pro key rejected. Pro stays locked.');
+  }
+}
+function lockBannerBassPro(){
+  bannerBassProUnlocked=false;
+  try{ localStorage.removeItem(BANNERBASS_PRO_UNLOCK_STORAGE_KEY); localStorage.removeItem(BANNERBASS_PRO_KEY_STORAGE_KEY); }catch(e){}
+  updateBannerBassProState();
+  proNote('Banner Bass Pro locked back. Pro is disabled for this browser.');
+}
+function loadBannerBassProState(){
+  try{
+    bannerBassProUnlocked=localStorage.getItem(BANNERBASS_PRO_UNLOCK_STORAGE_KEY)==='1';
+    const k=localStorage.getItem(BANNERBASS_PRO_KEY_STORAGE_KEY);
+    if(k&&$('bannerBassProKeyInput')&&!$('bannerBassProKeyInput').value)$('bannerBassProKeyInput').value=k;
+  }catch(e){ bannerBassProUnlocked=false; }
+  updateBannerBassProState();
+}
+function openBannerBassProCheckout(){
+  if(!STRIPE_CHECKOUT_ENABLED||!BANNERBASS_PRO_STRIPE_PRICE_ID){
+    proNote('Banner Bass Pro checkout is not live yet — Stripe is not connected. $5 one-time lifetime. No payment is taken.');
+    return;
+  }
+  proNote('Banner Bass Pro checkout would open Stripe Checkout here (Price '+BANNERBASS_PRO_STRIPE_PRICE_ID+').');
+}
+function updateGoogleAuthState(msg){
+  const el=$('googleAuthState');
+  if(el) el.textContent=googleUser?('signed in as '+(googleUser.email||googleUser.name||'Google user')):(msg||'not signed in');
+  if($('googleSignInBtn'))$('googleSignInBtn').style.display=googleUser?'none':'';
+  if($('googleSignInSlot'))$('googleSignInSlot').style.display=googleUser?'none':'';
+  if($('googleSignOutBtn'))$('googleSignOutBtn').style.display=googleUser?'':'none';
+}
+function handleGoogleCredential(response){
+  try{
+    const payload=JSON.parse(atob((response.credential.split('.')[1]||'').replace(/-/g,'+').replace(/_/g,'/')));
+    googleUser={name:payload.name||'',email:payload.email||'',picture:payload.picture||''};
+    try{ localStorage.setItem(GOOGLE_USER_STORAGE_KEY,JSON.stringify(googleUser)); }catch(e){}
+    updateGoogleAuthState();
+    proNote('Signed in with Google as '+(googleUser.email||googleUser.name||'user')+'.');
+  }catch(e){ proNote('Google sign-in failed to read the account. Try again.'); }
+}
+function initGoogleAuth(){
+  if(!GOOGLE_OAUTH_CLIENT_ID){
+    proNote('Google sign-in is not configured yet — add your Google OAuth client ID.');
+    updateGoogleAuthState('Google sign-in not configured yet — add your OAuth client ID');
+    return;
+  }
+  if(typeof google==='undefined'||!google.accounts||!google.accounts.id){
+    proNote('Google sign-in library did not load (offline?). Check connection and retry.');
+    updateGoogleAuthState('Google sign-in library did not load');
+    return;
+  }
+  google.accounts.id.initialize({client_id:GOOGLE_OAUTH_CLIENT_ID,callback:handleGoogleCredential});
+  if($('googleSignInSlot')){ google.accounts.id.renderButton($('googleSignInSlot'),{theme:'outline',size:'medium',text:'signin_with'}); $('googleSignInSlot').style.display=''; }
+  if($('googleSignInBtn'))$('googleSignInBtn').style.display='none';
+  updateGoogleAuthState();
+}
+function signOutGoogle(){
+  googleUser=null;
+  try{ localStorage.removeItem(GOOGLE_USER_STORAGE_KEY); }catch(e){}
+  try{ if(typeof google!=='undefined'&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect(); }catch(e){}
+  updateGoogleAuthState();
+  proNote('Signed out of Google.');
+}
+function loadGoogleAuthState(){
+  try{ const raw=localStorage.getItem(GOOGLE_USER_STORAGE_KEY); googleUser=raw?JSON.parse(raw):null; }catch(e){ googleUser=null; }
+  updateGoogleAuthState();
+}
+/* end Banner Bass Pro + Google Auth */
+$('bannerBassProBuyBtn').onclick=openBannerBassProCheckout;
+$('bannerBassProUnlockBtn').onclick=unlockBannerBassPro;
+$('bannerBassProLockBtn').onclick=lockBannerBassPro;
+$('googleSignInBtn').onclick=initGoogleAuth;
+$('googleSignOutBtn').onclick=signOutGoogle;
+loadBannerBassProState();
+loadGoogleAuthState();
 draw();
 </script>
 </body>

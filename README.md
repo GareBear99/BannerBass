@@ -29,6 +29,12 @@ This folder can be deployed directly to:
 
 No backend is required for the MVP.
 
+## Banner Bass Pro — $5 lifetime tier
+
+Banner Bass Pro is a **$5 USD one-time lifetime tier** for BannerBass. Pay once, keep it forever — no subscription. BannerBass itself stays free and no-server.
+
+The Pro scaffolding is live in the app (`index.html`) and on the public page ([pro.html](pro.html)): a purchase flow, a license-key unlock, and Google sign-in. Checkout is disabled until Stripe is connected — no payment is taken yet. The Pro feature set is still being defined; see [docs/BANNER_BASS.md](docs/BANNER_BASS.md) for the open questions and the finish steps.
+
 ## Backend expansion path
 
 The static canvas schema is ready to become a platform later:

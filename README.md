@@ -57,3 +57,7 @@ BannerBass should be described as:
 ## Suggested tagline
 
 **Drop cover. Add logo. Type release text. Export the banner.**
+
+## More from TizWildin Entertainment
+
+- [Universal Audio Analyzer](https://garebear99.github.io/Universal-Audio-Analyzer/) — free local browser audio analyzer and lightweight stem splitter: BPM, key, Camelot, energy scores, and downloadable WAV stems, no uploads and no account. ([source](https://github.com/GareBear99/Universal-Audio-Analyzer))
